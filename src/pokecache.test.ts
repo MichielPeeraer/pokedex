@@ -20,8 +20,9 @@ test.concurrent.each([
         const cached = cache.get(key);
         expect(cached).toBe(val);
 
-        await new Promise((resolve) => setTimeout(resolve, interval * 2));
-        await expect.poll(() => cache.get(key)).toBe(undefined)
+        await new Promise((resolve) => setTimeout(resolve, interval * 2 + 100));
+        const reaped = cache.get(key);
+        expect(reaped).toBe(undefined);
     } finally {
         cache.stopReapLoop();
     }
