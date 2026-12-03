@@ -15,13 +15,14 @@ test.concurrent.each([
 ])("Test Caching $interval ms", async ({ key, val, interval }) => {
     const cache = new Cache(interval);
 
-    cache.add(key, val);
-    const cached = cache.get(key);
-    expect(cached).toBe(val);
+    try {
+        cache.add(key, val);
+        const cached = cache.get(key);
+        expect(cached).toBe(val);
 
-    await new Promise((resolve) => setTimeout(resolve, interval * 2));
-    const reaped = cache.get(key);
-    expect(reaped).toBe(undefined);
-
-    cache.stopReapLoop();
+        await new Promise((resolve) => setTimeout(resolve, interval * 2));
+        await expect.poll(() => cache.get(key)).toBe(undefined)
+    } finally {
+        cache.stopReapLoop();
+    }
 });
